@@ -12,7 +12,7 @@ class RestaurantAdmin(admin.ModelAdmin):
 @admin.register(MenuItem)
 class MenuItemAdmin(admin.ModelAdmin):
     list_display = ('name', 'restaurant', 'category', 'price', 'is_available')
-    search_fields = ('name', 'description', 'category')
+    search_fields = ('name', 'description', 'category__name')
     list_filter = ('restaurant', 'category', 'is_available')
 
 

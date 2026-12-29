@@ -1,0 +1,27 @@
+# Python bytecode and test artifacts
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local configuration and environments
+.env
+.env.*
+!.env.example
+.venv/
+venv/
+env/
+
+# Local databases and generated uploads/logs
+*.sqlite3
+*.sqlite3-journal
+media/uploads/
+*.log
+
+# Generated static output and editor metadata
+staticfiles/
+.vscode/
+.idea/
+
+orders_log.txt

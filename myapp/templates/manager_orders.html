@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}Restaurant Orders | FreshBite{% endblock %}
+{% block content %}
+<main><section class="section"><div class="container">
+  <div class="section__header"><div><span class="eyebrow">{{ restaurant.name }}</span><h1>Order management</h1><p>Review and update orders for your assigned restaurant.</p></div><a class="button button--ghost" href="{% url 'myapp:manager_dashboard' %}">Back to dashboard</a></div>
+  <form class="form card" method="get"><div class="card__body"><div class="restaurant-filter-grid">
+    <div class="form__group"><label class="form__label" for="filter-status">Status</label><select class="select" id="filter-status" name="status"><option value="">All statuses</option>{% for value, label in statuses %}<option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+    <div class="form__group"><label class="form__label" for="filter-date">Order date</label><input class="input" id="filter-date" type="date" name="date" value="{{ order_date }}"></div>
+    <div class="form__group"><label class="form__label" for="filter-number">Order number</label><input class="input" id="filter-number" name="order_number" value="{{ order_number }}" placeholder="Search order number"></div>
+  </div><div class="restaurant-filter-actions"><button class="button" type="submit">Filter orders</button><a class="button button--ghost" href="{% url 'myapp:manager_orders' %}">Clear filters</a><span class="form__hint">{{ paginator.count }} order{{ paginator.count|pluralize }}</span></div></div></form>
+  <div class="order-list">{% for order in orders %}<article class="card order-card"><div class="card__body">
+    <div class="order-card__header"><h2><a href="{% url 'myapp:manager_order_detail' order.pk %}">Order {{ order.order_number }}</a></h2><span class="badge badge--accent">{{ order.status }}</span></div>
+    <p><strong>{{ order.customer_name }}</strong> · {{ order.created_at|date:'DATETIME_FORMAT' }}</p>
+    <ul class="order-items">{% for item in order.items.all %}<li>{{ item.item_name }} × {{ item.quantity }} at ₹{{ item.price }}</li>{% endfor %}</ul>
+    <p>{{ order.address }}, {{ order.city }}, {{ order.state }} {{ order.pincode }}</p>
+    <p>Payment: {{ order.get_payment_method_display }} · {{ order.get_payment_status_display }} · Total: ₹{{ order.total_amount }}</p>
+    <a class="button button--secondary button--small" href="{% url 'myapp:manager_order_detail' order.pk %}">Open order</a>
+  </div></article>{% empty %}<div class="empty-state"><h2>No orders found</h2><p>There are no orders matching these filters for your restaurant.</p></div>{% endfor %}</div>
+  {% if page_obj.has_other_pages %}<nav class="pagination-nav" aria-label="Order result pages"><ul class="pagination">{% if page_obj.has_previous %}<li><a class="button button--ghost button--small" href="?{% if querystring %}{{ querystring }}&amp;{% endif %}page={{ page_obj.previous_page_number }}">Previous</a></li>{% endif %}<li><span class="pagination__current" aria-current="page">Page {{ page_obj.number }} of {{ paginator.num_pages }}</span></li>{% if page_obj.has_next %}<li><a class="button button--ghost button--small" href="?{% if querystring %}{{ querystring }}&amp;{% endif %}page={{ page_obj.next_page_number }}">Next</a></li>{% endif %}</ul></nav>{% endif %}
+</div></section></main>
+{% endblock %}

@@ -1,0 +1,7 @@
+{% extends 'base.html' %}
+{% block title %}Menu categories | FreshBite{% endblock %}
+{% block content %}<main><section class="section"><div class="container">
+  <nav class="restaurant-filter-actions" aria-label="Manager navigation"><a class="button button--ghost button--small" href="{% url 'myapp:manager_dashboard' %}">Dashboard</a><a class="button button--ghost button--small" href="{% url 'myapp:manager_restaurant' restaurant.id %}">Restaurant profile</a><a class="button button--ghost button--small" href="{% url 'myapp:manager_menu_items' %}">Menu items</a></nav>
+  <div class="section__header"><div><span class="eyebrow">{{ restaurant.name }}</span><h1>Menu categories</h1></div><a class="button" href="{% url 'myapp:manager_category_add' %}">Add category</a></div>
+  <div class="food-grid">{% for category in categories %}<article class="card"><div class="card__body"><h2>{{ category.name }}</h2><p>Sort order: {{ category.sort_order }} · {% if category.is_active %}Active{% else %}Hidden{% endif %}</p><div class="restaurant-filter-actions"><a class="button button--secondary button--small" href="{% url 'myapp:manager_category_edit' category.id %}">Edit</a><form method="post" action="{% url 'myapp:manager_category_delete' category.id %}">{% csrf_token %}<button class="button button--ghost button--small" type="submit">Delete</button></form></div></div></article>{% empty %}<p class="form__hint">No categories yet.</p>{% endfor %}</div>
+</div></section></main>{% endblock %}

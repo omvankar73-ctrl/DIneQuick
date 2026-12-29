@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}Manage {{ restaurant.name }} | FreshBite{% endblock %}
+{% block content %}
+<main><section class="section"><div class="container">
+  <nav class="restaurant-filter-actions" aria-label="Manager navigation"><a class="button button--ghost button--small" href="{% url 'myapp:manager_dashboard' %}">Dashboard</a><a class="button button--ghost button--small" href="{% url 'myapp:manager_categories' %}">Categories</a><a class="button button--ghost button--small" href="{% url 'myapp:manager_menu_items' %}">Menu items</a></nav>
+  <div class="section__header"><div><span class="eyebrow">Assigned restaurant</span><h1>{{ restaurant.name }}</h1><p>Update your restaurant details and customer-facing availability.</p></div><span class="badge">{% if restaurant.is_active %}Approved{% else %}Inactive{% endif %}</span></div>
+  <form class="form card" method="post" enctype="multipart/form-data"><div class="card__body">{% csrf_token %}{% if form.non_field_errors %}<div class="alert alert--danger">{{ form.non_field_errors }}</div>{% endif %}
+    {% for field in form %}<div class="form__group"><label class="form__label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<p class="form__hint" role="alert">{{ error }}</p>{% endfor %}{% if field.help_text %}<p class="form__hint">{{ field.help_text }}</p>{% endif %}</div>{% endfor %}
+    {% if restaurant.image %}<img class="restaurant-card__image" src="{{ restaurant.image.url }}" alt="Current restaurant image">{% endif %}<button class="button" type="submit">Save restaurant</button>
+  </div></form>
+</div></section></main>
+{% endblock %}

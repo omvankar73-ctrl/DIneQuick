@@ -1,6 +1,24 @@
 {% extends 'base.html' %}
 {% block title %}Edit Profile | FreshBite{% endblock %}
-{% block description %}Edit your FreshBite profile details and photo.{% endblock %}
+{% block description %}Update your customer profile details and photo.{% endblock %}
 {% block content %}
-<main><section class="section"><div class="container"><div class="card auth-card"><div class="card__body"><span class="eyebrow">Your FreshBite</span><h1>Edit profile</h1><form class="form" method="post" action="" enctype="multipart/form-data">{% csrf_token %}<div class="form__group"><label class="form__label" for="edit-name">Name</label><input class="input" id="edit-name" name="name" type="text" value="{{ customer.name }}" autocomplete="name" required></div><div class="form__group"><label class="form__label" for="edit-phone">Phone</label><input class="input" id="edit-phone" name="phone" type="tel" value="{{ customer.phone }}" autocomplete="tel" required></div><div class="form__group"><label class="form__label" for="edit-photo">Profile photo</label><input class="input" id="edit-photo" name="photo" type="file" accept="image/*"></div><button class="button" type="submit">Save profile</button></form></div></div></div></section></main>
+<main>
+  <section class="section"><div class="container">
+    <div class="card auth-card"><div class="card__body">
+      <span class="eyebrow">Your FreshBite</span><h1>Edit profile</h1>
+      <form class="form" method="post" action="{% url 'myapp:profile_edit' %}" enctype="multipart/form-data">
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="alert alert--danger" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+        {% for field in form %}
+          <div class="form__group">
+            {{ field.label_tag }}{{ field }}
+            {% for error in field.errors %}<p class="form__hint" role="alert">{{ error }}</p>{% endfor %}
+          </div>
+        {% endfor %}
+        <button class="button" type="submit">Save profile</button>
+        <a class="button button--ghost" href="{% url 'myapp:profile' %}">Cancel</a>
+      </form>
+    </div></div>
+  </div></section>
+</main>
 {% endblock %}

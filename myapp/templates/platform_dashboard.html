@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}Platform Dashboard | FreshBite{% endblock %}
+{% block content %}
+<main><section class="section"><div class="container">
+  <div class="section__header"><div><span class="eyebrow">Platform administration</span><h1>Platform dashboard</h1><p>Manage user account access, manager assignments, and restaurant approvals.</p></div></div>
+  <div class="food-grid">
+    <article class="card"><div class="card__body"><h2>Accounts</h2><p class="summary-list__total">{{ customer_count }}</p></div></article>
+    <article class="card"><div class="card__body"><h2>Active managers</h2><p class="summary-list__total">{{ manager_count }}</p></div></article>
+    <article class="card"><div class="card__body"><h2>Restaurants</h2><p class="summary-list__total">{{ restaurant_count }}</p></div></article>
+    <article class="card"><div class="card__body"><h2>Orders</h2><p class="summary-list__total">{{ order_count }}</p></div></article>
+    <article class="card"><div class="card__body"><h2>Delivered sales</h2><p class="summary-list__total">₹{{ total_sales }}</p></div></article>
+  </div>
+
+  <section class="section"><div class="card"><div class="card__body">
+    <h2>Assign a restaurant manager</h2>
+    <form class="form" method="post" action="{% url 'myapp:platform_assign_manager' %}">
+      {% csrf_token %}
+      {% for field in manager_form %}<div class="form__group">{{ field.label_tag }}{{ field }}{% for error in field.errors %}<p class="form__hint" role="alert">{{ error }}</p>{% endfor %}</div>{% endfor %}
+      <button class="button" type="submit">Save assignment</button>
+    </form>
+  </div></div></section>
+
+  <section class="section"><h2>Restaurant approvals</h2>
+    {% for restaurant in restaurants %}<article class="card order-card"><div class="card__body order-card__header"><div><strong>{{ restaurant.name }}</strong><p>{{ restaurant.cuisine }} · {{ restaurant.city }}</p></div><span class="badge badge--accent">{% if restaurant.is_active %}Active{% else %}Inactive{% endif %}</span><form method="post" action="{% url 'myapp:platform_restaurant_status' restaurant.id %}">{% csrf_token %}<input type="hidden" name="action" value="{% if restaurant.is_active %}deactivate{% else %}approve{% endif %}"><button class="button button--secondary button--small" type="submit">{% if restaurant.is_active %}Deactivate{% else %}Approve{% endif %}</button></form></div></article>
+    {% empty %}<p class="form__hint">No restaurants have been registered.</p>{% endfor %}
+  </section>
+
+  <section class="section"><h2>User accounts</h2>
+    {% for account in users %}<article class="card order-card"><div class="card__body order-card__header"><div><strong>{{ account.username }}</strong><p>{{ account.email }}</p></div><span class="badge badge--accent">{% if account.is_active %}Active{% else %}Inactive{% endif %}</span><form method="post" action="{% url 'myapp:platform_user_status' account.id %}">{% csrf_token %}<input type="hidden" name="action" value="{% if account.is_active %}deactivate{% else %}activate{% endif %}"><button class="button button--secondary button--small" type="submit">{% if account.is_active %}Deactivate{% else %}Activate{% endif %}</button></form></div></article>
+    {% empty %}<p class="form__hint">No non-administrator accounts exist.</p>{% endfor %}
+  </section>
+</div></section></main>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}Manager Dashboard | FreshBite{% endblock %}
+{% block content %}
+<main><section class="section"><div class="container">
+  <div class="section__header"><div><span class="eyebrow">Restaurant manager</span><h1>{{ restaurant.name }}</h1><p>Overview for your assigned restaurant.</p></div></div>
+  <nav class="restaurant-filter-actions" aria-label="Manager navigation"><a class="button" href="{% url 'myapp:manager_orders' %}">Manage orders</a><a class="button button--secondary" href="{% url 'myapp:manager_restaurant' restaurant.id %}">Restaurant profile</a><a class="button button--secondary" href="{% url 'myapp:manager_categories' %}">Categories</a><a class="button button--secondary" href="{% url 'myapp:manager_menu_items' %}">Menu items</a><a class="button button--secondary" href="{% url 'myapp:manager_reviews' %}">Reviews ({{ stats.review_count }})</a></nav>
+  <div class="food-grid">
+    <article class="card"><div class="card__body"><h2>Total orders</h2><p class="summary-list__total">{{ stats.total_orders }}</p></div></article>
+    <article class="card"><div class="card__body"><h2>Pending orders</h2><p class="summary-list__total">{{ stats.pending_orders }}</p></div></article>
+    <article class="card"><div class="card__body"><h2>Completed orders</h2><p class="summary-list__total">{{ stats.completed_orders }}</p></div></article>
+    <article class="card"><div class="card__body"><h2>Delivered sales</h2><p class="summary-list__total">â‚¹{{ stats.total_sales }}</p></div></article>
+    <article class="card"><div class="card__body"><h2>Average rating</h2><p class="summary-list__total">{% if stats.average_rating %}{{ stats.average_rating|floatformat:1 }} / 5{% else %}No ratings{% endif %}</p></div></article>
+    <article class="card"><div class="card__body"><h2>Menu items</h2><p class="summary-list__total">{{ stats.menu_item_count }}</p></div></article>
+    <article class="card"><div class="card__body"><h2>Categories</h2><p class="summary-list__total">{{ stats.category_count }}</p></div></article>
+    <article class="card"><div class="card__body"><h2>Available items</h2><p class="summary-list__total">{{ stats.available_item_count }}</p></div></article>
+    <article class="card"><div class="card__body"><h2>Unavailable items</h2><p class="summary-list__total">{{ stats.unavailable_item_count }}</p></div></article>
+  </div>
+  <section class="section"><div class="section__header"><div><h2>Orders</h2><p>Orders for this restaurant only.</p></div><a class="button" href="{% url 'myapp:manager_orders' %}">Open order management</a></div><div class="category-grid">{% for status, count in order_status_counts %}<a class="category-card" href="{% url 'myapp:manager_orders' %}?status={{ status|urlencode }}"><span>{{ count }}</span><span>{{ status }}</span></a>{% endfor %}</div>
+    {% for order in recent_orders %}<article class="card order-card"><div class="card__body order-card__header"><strong><a href="{% url 'myapp:manager_order_detail' order.pk %}">Order {{ order.order_number }}</a></strong><span>{{ order.created_at|date:'DATE_FORMAT' }}</span><span class="badge badge--accent">{{ order.status }}</span><strong>â‚¹{{ order.total_amount }}</strong></div></article>
+    {% empty %}<div class="alert alert--info"><p>No orders for this restaurant yet.</p></div>{% endfor %}
+  </section>
+  <section class="section"><h2>Recent menu updates</h2>
+    {% for item in recent_menu_updates %}<article class="card order-card"><div class="card__body order-card__header"><strong>{{ item.name }}</strong><span>{{ item.category|default:'Uncategorized' }}</span><span>{{ item.updated_at|date:'DATE_FORMAT' }}</span><span class="badge">{% if item.is_available %}Available{% else %}Unavailable{% endif %}</span></div></article>
+    {% empty %}<div class="alert alert--info"><p>No menu updates yet.</p></div>{% endfor %}
+  </section>
+</div></section></main>
+{% endblock %}

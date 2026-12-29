@@ -5,7 +5,7 @@ from urllib.request import Request, urlopen
 from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
 
-from myapp.models import MenuItem, Restaurant
+from myapp.models import MenuCategory, MenuItem, Restaurant
 
 
 RESTAURANTS = [
@@ -192,7 +192,11 @@ class Command(BaseCommand):
             restaurant_created += int(created)
             restaurant_updated += int(not created)
 
-            for name, category, description, price, image_path in restaurant_data['items']:
+            for name, category_name, description, price, image_path in restaurant_data['items']:
+                category, _ = MenuCategory.objects.get_or_create(
+                    restaurant=restaurant,
+                    name=category_name,
+                )
                 _, created = MenuItem.objects.update_or_create(
                     restaurant=restaurant,
                     name=name,

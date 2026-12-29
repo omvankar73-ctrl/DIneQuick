@@ -1,152 +1,110 @@
-# 🍽️ DineQuick | Food Ordering & Restaurant Management System
+# DineQuick
 
-A full-stack food ordering and restaurant management platform built using Python and Django, designed to simplify food browsing, menu management, shopping cart operations and customer order processing.
+DineQuick is a Django restaurant discovery and ordering website. Customers can browse restaurants and menus, keep a persistent cart, check out with a saved delivery address, follow an order, and review a restaurant after delivery. Restaurant managers use role protected pages to maintain their restaurant and menu, process orders, and read customer reviews. Platform administrators can manage manager assignments and restaurant approval.
 
-## 📌 Project Overview
+The project uses server rendered Django templates, Django forms, SQLite, and Bootstrap 5 styling. It has no REST API or separate frontend service.
 
-DineQuick is a Django-based food ordering application designed to connect customers with restaurant food services through a user-friendly platform.
+## Main capabilities
 
-The application is planned around two primary user roles: Customers and Restaurant Managers. Customers can browse food items, manage their shopping carts and place orders, while restaurant managers can manage food listings, update menu information and handle incoming orders.
+- Restaurant search, cuisine and availability filters, ratings, sorting, and pagination
+- Restaurant details with menu categories, item prices, dietary labels, availability, and image fallbacks
+- Customer accounts, profiles, delivery addresses, and role based navigation
+- Persistent single restaurant cart, checkout, order snapshots, and duplicate checkout protection
+- Restaurant scoped manager tools for restaurant information, categories, menu items, orders, and reviews
+- Validated order lifecycle, customer cancellation for eligible orders, status history, and in site notifications
+- Customer reviews after delivery, with one review per customer and restaurant and owner only edit/delete
+- Responsive layouts and CSRF protected state changing forms
 
-## 🚀 Key Features
+## Requirements
 
-### 👤 User Authentication & Authorization
-- User registration and login functionality.
-- Role-based authentication for customers and restaurant managers.
-- Separate dashboards based on user roles.
-- Access control for role-specific functionalities.
+- Python 3.12 or a Python version supported by the pinned Django release
+- Dependencies listed in `requirements.txt`
 
-### 🍔 Customer Dashboard
-- Browse available food items.
-- View food details and pricing information.
-- Search and filter food items by name and category.
-- Add and remove items from the shopping cart.
-- Update food item quantities.
-- Place customer orders.
-- View order history and order status.
+## Local setup
 
-### 🏪 Restaurant Manager Dashboard
-- Add new food items to the menu.
-- Update existing food information.
-- Delete food listings.
-- Manage food categories and pricing.
-- Update food availability.
-- View and manage incoming customer orders.
+From the repository root, create and activate a virtual environment, then install the small runtime dependency set:
 
-### 🛒 Shopping Cart & Order Management
-- Add and remove food items from the cart.
-- Manage cart quantities.
-- Calculate order totals.
-- Place customer orders.
-- Maintain customer order information.
-- Track order status (Pending, Confirmed, Preparing, Delivered).
-
-## 🛠️ Technology Stack
-
-| Technology | Purpose |
-|---|---|
-| Python | Backend programming |
-| Django | Full-stack web framework |
-| Django REST Framework | REST API development |
-| Django ORM | Database operations |
-| SQLite | Database management |
-| HTML5 | Web page structure |
-| CSS3 | Styling |
-| Bootstrap 5 | Responsive UI |
-| JavaScript | Frontend interactions |
-| Postman | API testing |
-| Git & GitHub | Version control |
-
-## 🏗️ Application Architecture
-
-DineQuick is designed around two primary user roles.
-
-### 1. Customer Workflow
-
-```text
-Customer Registration / Login
-          ↓
-    Customer Dashboard
-          ↓
-      Browse Menu
-          ↓
-  Search & Filter Food Items
-          ↓
-      Shopping Cart
-          ↓
-       Place Order
-          ↓
-     Order Management
-          ↓
-     Track Order Status
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 ```
 
-### 2. Restaurant Manager Workflow
+On macOS or Linux, use `python3 -m venv .venv` and `source .venv/bin/activate` instead.
 
-```text
-Restaurant Manager Login
-          ↓
-  Manager Dashboard
-          ↓
-    Manage Food Menu
-          ↓
- Add / Update / Delete Items
-          ↓
-  Manage Food Availability
-          ↓
-   View Customer Orders
-          ↓
-   Update Order Status
+Optional local settings can be copied from `.env.example` into your shell environment. Django reads the documented variables directly from the process environment; it does not load `.env` files automatically. A random development secret is generated when `DJANGO_SECRET_KEY` is omitted while debug mode is enabled. Production requires an explicit secret and `DJANGO_DEBUG=false`.
+
+Apply migrations to the configured development database and start the server:
+
+```powershell
+python manage.py migrate
+python manage.py runserver
 ```
 
-## 🗄️ Database Design
+The site is available at `http://127.0.0.1:8000/`. This project is configured to use `dinequick_dev.sqlite3` in the repository root. Keep local database files out of source control; the existing `db.sqlite3` file is legacy project data and is not the configured development database.
 
-The application uses Django ORM for database operations and relational data management.
+Uploaded images are stored under `media/`. The repository includes sample image assets used by the existing seed data. To load or refresh sample restaurant/menu records, review the `seed_restaurants` management command and run:
 
-| Model | Responsibility |
-|---|---|
-| User | User authentication and account details |
-| Restaurant | Restaurant information |
-| Category | Food categories |
-| FoodItem | Food details, pricing and availability |
-| Cart | Customer shopping cart |
-| CartItem | Individual cart items and quantities |
-| Order | Customer order information |
-| OrderItem | Food items associated with orders |
+```powershell
+python manage.py seed_restaurants
+```
 
+## Roles and navigation
 
-## 🔐 Security & Access Control
+- Customers browse, manage their account and addresses, order, track their own orders, and review restaurants after delivery.
+- Restaurant managers only see data for their assigned restaurant and can update its orders, menu, categories, profile, and review list.
+- Platform administrators can use the platform dashboard for manager assignment and account/restaurant controls.
 
-- Role-based access for customers and restaurant managers.
-- Django authentication for user account management.
-- Protected role-specific application functionality.
-- Server-side validation of application data.
+Create a superuser with `python manage.py createsuperuser` when administrative access is needed. Manager and customer capabilities are checked on the server as well as reflected in navigation.
 
-## 🔮 Future Enhancements
+## Tests and maintenance
 
-- Online payment gateway integration.
-- Food ratings and customer reviews.
-- Order notifications.
-- Advanced restaurant analytics.
-- Improved API security and automated testing.
-- Real-time order status updates.
+Run the Django checks and application tests from the repository root:
 
-## 🎯 Learning Outcomes
+```powershell
+python manage.py check
+python manage.py makemigrations --check --dry-run
+python manage.py test myapp
+```
 
-- Developed practical full-stack application development skills using Django.
-- Implemented user authentication and role-based authorization.
-- Worked with Django ORM and relational database relationships.
-- Built food menu, shopping cart and order management workflows.
-- Gained experience in REST API development and testing.
+Create a migration after a model change with `python manage.py makemigrations myapp`, then apply it with `python manage.py migrate`. Do not delete or recreate the existing migration history.
 
-## 👨‍💻 Author
+## Screenshots
 
-**Om Vankar**
+Existing project screenshots are stored in [`myapp/static/screenshots`](myapp/static/screenshots/):
 
-Python Backend Developer
+![DineQuick home page](myapp/static/screenshots/Home_page1.png)
 
-- GitHub: [omvankar73-ctrl](https://github.com/omvankar73-ctrl)
+![Restaurant browsing page](myapp/static/screenshots/Restaurant_page1.png)
 
----
+![Cart page](myapp/static/screenshots/Cart.png)
 
-*DineQuick demonstrates practical full-stack development concepts through a food ordering and restaurant management application.*
+## Project layout
+
+```text
+DineQick/                 Django settings, root URLs, and WSGI/ASGI entry points
+myapp/                    Models, views, forms, permissions, templates, static assets, and tests
+myapp/migrations/         Versioned database schema changes
+media/                    Restaurant and menu image assets
+manage.py                 Django management entry point
+```
+
+## Configuration reference
+
+| Variable | Purpose | Local default |
+| --- | --- | --- |
+| `DJANGO_SECRET_KEY` | Django signing key; required with debug disabled | Generated at process startup in debug mode |
+| `DJANGO_DEBUG` | Enable Django debug behavior | `true` |
+| `DJANGO_ALLOWED_HOSTS` | Comma separated host names | `localhost,127.0.0.1,testserver` |
+| `DJANGO_CSRF_TRUSTED_ORIGINS` | Comma separated trusted HTTPS origins | Empty |
+| `DJANGO_SECURE_SSL_REDIRECT` | Redirect HTTP requests to HTTPS | `false` |
+| `DJANGO_SECURE_HSTS_SECONDS` | HSTS max age in seconds | `0` in debug mode |
+| `DINEQUICK_DELIVERY_FEE` | Nonnegative checkout delivery fee | `0.00` |
+
+## Possible next improvements
+
+- Add payment provider integration and refund workflows
+- Add manager reporting exports and richer date range summaries
+- Add email or push delivery for in site notifications
+- Add automated browser based accessibility and responsive layout checks
+- Add deployment specific static/media storage and operational monitoring

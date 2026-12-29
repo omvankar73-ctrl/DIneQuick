@@ -1,0 +1,8 @@
+{% extends 'base.html' %}
+{% block title %}Restaurant Reviews | FreshBite{% endblock %}
+{% block content %}
+<main><section class="section"><div class="container"><div class="section__header"><div><span class="eyebrow">{{ restaurant.name }}</span><h1>Customer reviews</h1><p>{% if average_rating %}Average rating {{ average_rating|floatformat:1 }} / 5 · {% endif %}{{ review_count }} review{{ review_count|pluralize }}</p></div><a class="button button--ghost" href="{% url 'myapp:manager_dashboard' %}">Back to dashboard</a></div>
+<div class="order-list">{% for review in reviews %}<article class="card"><div class="card__body"><div class="order-card__header"><h2>{{ review.rating }} / 5</h2><span>{{ review.created_at|date:'DATETIME_FORMAT' }}</span></div><p>{{ review.comment }}</p><p><strong>{{ review.customer.get_full_name|default:review.customer.username }}</strong> · Delivered order {{ review.order.order_number }}</p></div></article>{% empty %}<div class="empty-state"><h2>No reviews yet</h2><p>Customer reviews will appear after delivered orders are reviewed.</p></div>{% endfor %}</div>
+{% if page_obj.has_other_pages %}<nav class="pagination-nav" aria-label="Review pages"><ul class="pagination">{% if page_obj.has_previous %}<li><a class="button button--ghost button--small" href="?page={{ page_obj.previous_page_number }}">Previous</a></li>{% endif %}<li><span class="pagination__current" aria-current="page">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span></li>{% if page_obj.has_next %}<li><a class="button button--ghost button--small" href="?page={{ page_obj.next_page_number }}">Next</a></li>{% endif %}</ul></nav>{% endif %}
+</div></section></main>
+{% endblock %}

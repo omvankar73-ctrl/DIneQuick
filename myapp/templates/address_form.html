@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}{{ heading }} | FreshBite{% endblock %}
+{% block content %}
+<main><section class="section"><div class="container">
+  <div class="card auth-card"><div class="card__body">
+    <span class="eyebrow">Your account</span><h1>{{ heading }}</h1>
+    <form class="form" method="post" action="">
+      {% csrf_token %}
+      {% if next_url %}<input type="hidden" name="next" value="{{ next_url }}">{% endif %}
+      {% if form.non_field_errors %}<div class="alert alert--danger" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+      {% for field in form %}
+        <div class="form__group">
+          {{ field.label_tag }}{{ field }}
+          {% for error in field.errors %}<p class="form__hint" role="alert">{{ error }}</p>{% endfor %}
+        </div>
+      {% endfor %}
+      <button class="button" type="submit">Save address</button>
+      <a class="button button--ghost" href="{% if next_url %}{% url 'myapp:checkout' %}{% else %}{% url 'myapp:address_list' %}{% endif %}">Cancel</a>
+    </form>
+  </div></div>
+</div></section></main>
+{% endblock %}

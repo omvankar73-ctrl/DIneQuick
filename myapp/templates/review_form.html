@@ -1,0 +1,7 @@
+{% extends 'base.html' %}
+{% block title %}{{ heading }} | FreshBite{% endblock %}
+{% block content %}
+<main><section class="section"><div class="container container--narrow"><a class="button button--ghost button--small" href="{% url 'myapp:restaurant_detail' restaurant.id %}">Back to {{ restaurant.name }}</a><div class="section__header"><div><span class="eyebrow">Customer review</span><h1>{{ heading }}</h1><p>Share an honest rating after your delivered order.</p></div></div>
+<form class="form card" method="post" novalidate><div class="card__body">{% csrf_token %}{% if form.non_field_errors %}<div class="alert alert--danger">{{ form.non_field_errors }}</div>{% endif %}{% for field in form %}<div class="form__group"><label class="form__label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.errors %}<div class="form__error">{{ field.errors }}</div>{% endif %}</div>{% endfor %}<div class="restaurant-filter-actions"><button class="button" type="submit">Save review</button><a class="button button--ghost" href="{% url 'myapp:restaurant_detail' restaurant.id %}">Cancel</a></div></div></form>
+</div></section></main>
+{% endblock %}

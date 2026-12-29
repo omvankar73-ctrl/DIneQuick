@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}Delivery Addresses | FreshBite{% endblock %}
+{% block content %}
+<main><section class="section"><div class="container">
+  <div class="section__header"><div><span class="eyebrow">Your account</span><h1>Delivery addresses</h1><p>Only you can view or change your saved addresses.</p></div><a class="button" href="{% url 'myapp:address_add' %}">Add address</a></div>
+  <div class="food-grid">
+    {% for address in addresses %}
+      <article class="card"><div class="card__body">
+        <div class="order-card__header"><h2>{{ address.label|default:address.recipient_name }}</h2>{% if address.is_default %}<span class="badge badge--accent">Default</span>{% endif %}</div>
+        <p><strong>{{ address.recipient_name }}</strong> · {{ address.phone }}</p>
+        <p>{{ address.address_line }}<br>{{ address.city }}, {{ address.state }} {{ address.pincode }}</p>
+        <div class="form">
+          <a class="button button--secondary button--small" href="{% url 'myapp:address_edit' address.id %}">Edit</a>
+          {% if not address.is_default %}<form method="post" action="{% url 'myapp:address_set_default' address.id %}">{% csrf_token %}<button class="button button--secondary button--small" type="submit">Set as default</button></form>{% endif %}
+          <form method="post" action="{% url 'myapp:address_delete' address.id %}" onsubmit="return confirm('Delete this saved address?')">{% csrf_token %}<button class="button button--ghost button--small" type="submit">Delete</button></form>
+        </div>
+      </div></article>
+    {% empty %}<div class="alert alert--info"><p>You have no saved delivery addresses.</p></div>{% endfor %}
+  </div>
+</div></section></main>
+{% endblock %}
